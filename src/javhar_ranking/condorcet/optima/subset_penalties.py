@@ -141,7 +141,7 @@ def _nonempty_masks(num_items: int) -> Iterator[BitMask]:
 
 def _penalty(penalty: np.float64) -> Penalty:
     # The tables are float only so that `nan` can mark impossible entries; every
-    # actual penalty is a sum of integer matrix entries, so this conversion is exact.
+    # actual penalty is a sum of integer pair penalties, so this conversion is exact.
     return Penalty(value=int(penalty))
 
 

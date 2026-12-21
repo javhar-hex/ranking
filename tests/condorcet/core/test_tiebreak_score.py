@@ -20,9 +20,9 @@ BASE = _score(1, 1, 1, 1)
 
 def test_of() -> None:
     builder = MatrixBuilder[str](("A", "B", "C", "D"))
-    builder.set_entry("A", "B", 1).set_entry("A", "C", 2).set_entry("A", "D", -4)
-    builder.set_entry("B", "C", 8).set_entry("B", "D", 16)
-    builder.set_entry("C", "D", 32)
+    builder.set_entry("A", "B", 2).set_entry("A", "C", 4).set_entry("A", "D", -8)
+    builder.set_entry("B", "C", 16).set_entry("B", "D", 32)
+    builder.set_entry("C", "D", 64)
     ranking = Ranking[str].of(("A", "B", "C", "D"))
     assert TiebreakScore.of(ranking, builder.build()) == _score(4, 47, 1, 2)
 

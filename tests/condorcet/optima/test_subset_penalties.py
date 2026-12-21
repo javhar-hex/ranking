@@ -10,8 +10,8 @@ NUM_MASKS = 1 << len(ITEMS)
 
 
 def _penalties() -> SubsetPenalties[str]:
-    entries = {"AB": -4, "AC": 2, "AD": 1, "AE": -8, "BC": -128}
-    entries |= {"BD": -32, "BE": 512, "CD": -16, "CE": 256, "DE": -64}
+    entries = {"AB": -8, "AC": 4, "AD": 2, "AE": -16, "BC": -256}
+    entries |= {"BD": -64, "BE": 1024, "CD": -32, "CE": 512, "DE": -128}
     builder = MatrixBuilder[str](list(ITEMS))
     for pair, value in entries.items():
         builder.set_entry(pair[0], pair[1], value)

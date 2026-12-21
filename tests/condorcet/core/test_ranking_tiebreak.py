@@ -18,9 +18,9 @@ PENALTY = Penalty(value=1)
 
 def _matrix() -> Matrix[str]:
     builder = MatrixBuilder[str](["A", "B", "C", "D"])
-    builder.set_entry("A", "B", 1).set_entry("A", "C", -1).set_entry("A", "D", 1)
-    builder.set_entry("B", "C", 1).set_entry("B", "D", 2)
-    builder.set_entry("C", "D", 4)
+    builder.set_entry("A", "B", 2).set_entry("A", "C", -2).set_entry("A", "D", 2)
+    builder.set_entry("B", "C", 2).set_entry("B", "D", 4)
+    builder.set_entry("C", "D", 8)
     return builder.build()
 
 

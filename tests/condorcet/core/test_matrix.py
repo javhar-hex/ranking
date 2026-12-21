@@ -5,6 +5,7 @@ from javhar_ranking.condorcet.core.matrix import (
     Matrix,
     MatrixBuilder,
 )
+from javhar_ranking.condorcet.core.penalty import Penalty
 
 ABC = ["A", "B", "C"]
 ENTRIES = [[0, 1, -2], [-1, 0, 4], [2, -4, 0]]
@@ -51,9 +52,14 @@ def test_entry() -> None:
     assert (matrix.entry(0, 1), matrix.entry(1, 0), matrix.entry(2, 1)) == (1, -1, -4)
 
 
-def test_penalty() -> None:
-    matrix = _matrix(ABC, ENTRIES)
-    assert [matrix.penalty(0, col).value for col in range(3)] == [0, 0, 2]
+@pytest.mark.parametrize(
+    ("lhs_score", "rhs_score", "penalty"),
+    [(4, 3, 0), (6, 1, 0), (3, 3, 0), (3, 4, 1), (2, 4, 1), (2, 5, 2), (1, 6, 3)],
+)
+def test_penalty(lhs_score: int, rhs_score: int, penalty: int) -> None:
+    margin = lhs_score - rhs_score
+    matrix = _matrix(["A", "B"], [[0, margin], [-margin, 0]])
+    assert matrix.penalty(0, 1) == Penalty(value=penalty)
 
 
 def test_borda() -> None:

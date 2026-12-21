@@ -61,12 +61,29 @@ def test_clusters_without_tiebreak() -> None:
 def test_tiebreak_narrows_an_uneven_cycle(
     tiebreak: bool, cycle_orders: set[str]
 ) -> None:
-    uneven = {"ab": 1, "ac": -1, "ad": 1, "bc": 1, "bd": 2, "cd": 4}
+    uneven = {"ab": 2, "ac": -2, "ad": 2, "bc": 2, "bd": 4, "cd": 8}
     optimal = OptimalRanking[str](
         matrix=_matrix(uneven), optima=ExactOptima, tiebreak=tiebreak
     )
     (cluster,) = optimal.ranking.clusters
     assert _orders(cluster) == [cycle_orders, {"d"}]
+
+
+@pytest.mark.parametrize(
+    ("others", "ahead"), [("ab", {"x"}), ("abc", {"x", "y"}), ("abcd", {"y"})]
+)
+def test_one_lopsided_violation_weighs_as_much_as_three_narrow_ones(
+    others: str, ahead: set[str]
+) -> None:
+    # x beats y 6-1. Ranking x ahead of y goes against one 4-3 score for each of the
+    # others, because each of them loses to y and beats x.
+    entries = {"xy": 5} | {f"y{o}": 1 for o in others} | {f"{o}x": 1 for o in others}
+    optimal = OptimalRanking[str](
+        matrix=_matrix(entries), optima=ExactOptima, tiebreak=False
+    )
+    (cluster,) = optimal.ranking.clusters
+    (orders,) = _orders(cluster)
+    assert {"x" if o.index("x") < o.index("y") else "y" for o in orders} == ahead
 
 
 @dc.dataclass(frozen=True, kw_only=True)

@@ -19,8 +19,8 @@ def _optima(entries: dict[str, int]) -> ExactOptima[str]:
 
 
 COMPLICATED = _optima(
-    {"AB": -4, "AC": 2, "AD": 1, "AE": -8, "BC": -128}
-    | {"BD": -32, "BE": 512, "CD": -16, "CE": 256, "DE": -64}
+    {"AB": -8, "AC": 4, "AD": 2, "AE": -16, "BC": -256}
+    | {"BD": -64, "BE": 1024, "CD": -32, "CE": 512, "DE": -128}
 )
 CYCLE = _optima(
     {"AB": 1, "AC": 1, "AD": -1, "AE": -1, "BC": 1}

@@ -18,7 +18,7 @@ MATRIX = Matrix[str](
 
 @pytest.mark.parametrize(
     ("order", "penalty"),
-    [("ABC", 2), ("ACB", 6), ("BAC", 3), ("BCA", 1), ("CAB", 4), ("CBA", 5)],
+    [("ABC", 1), ("ACB", 3), ("BAC", 2), ("BCA", 1), ("CAB", 2), ("CBA", 3)],
 )
 def test_ranking_penalty(order: str, penalty: int) -> None:
     ranking = Ranking[str].of(list(order))
@@ -28,11 +28,11 @@ def test_ranking_penalty(order: str, penalty: int) -> None:
 @pytest.mark.parametrize(
     ("head", "tail", "penalty"),
     [
-        ("A", "BC", 2),
+        ("A", "BC", 1),
         ("B", "AC", 1),
-        ("C", "AB", 4),
-        ("AB", "C", 2),
-        ("AC", "B", 4),
+        ("C", "AB", 2),
+        ("AB", "C", 1),
+        ("AC", "B", 2),
         ("BC", "A", 1),
     ],
 )
@@ -43,7 +43,7 @@ def test_split_penalty(head: str, tail: str, penalty: int) -> None:
 
 def test_ranking_of_some_items() -> None:
     ranking = Ranking[str].of(["A", "C"])
-    assert ranking_penalty(ranking, MATRIX) == Penalty(value=2)
+    assert ranking_penalty(ranking, MATRIX) == Penalty(value=1)
 
 
 def test_empty_split_has_no_penalty() -> None:

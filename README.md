@@ -1,8 +1,9 @@
 # javhar-ranking
 
 Condorcet rankings of tournaments. Feed in pairwise results (votes, ballots or match
-wins), and get back the rankings that disagree with the fewest pairwise majorities,
-grouped into clusters where the majorities leave the order open.
+wins), and get back the rankings that need the fewest pairwise votes to change before
+they agree with every majority, grouped into clusters where the majorities leave the
+order open.
 
 ## Example
 

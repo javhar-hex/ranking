@@ -15,7 +15,7 @@ class TiebreakScore:
     Four penalties of a ranking under a Condorcet matrix $M$, used to break ties
     between rankings with the same penalty under $M$:
 
-    1. `kemeny`: the penalty under $M$ (the Kemeny score);
+    1. `kemeny`: the penalty under $M$;
     2. `borda`: the penalty under the Borda matrix of $M$;
     3. `sign_kemeny`: the penalty under the sign of $M$, which counts the pairs ranked
        against the majority in $M$;
