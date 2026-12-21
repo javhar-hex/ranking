@@ -3,21 +3,21 @@ import dataclasses as dc
 import pytest
 from javhar_util.immutables import ZSet
 
-from javhar_ranking.condorcet.core.condorcet_matrix import (
-    CondorcetMatrix,
-    CondorcetMatrixBuilder,
+from javhar_ranking.condorcet.core.matrix import (
+    Matrix,
+    MatrixBuilder,
 )
-from javhar_ranking.condorcet.optima.condorcet_optima import CondorcetOptima
-from javhar_ranking.condorcet.optima.condorcet_optimal_ranking import (
-    CondorcetOptimalRanking,
+from javhar_ranking.condorcet.optima.exact_optima import ExactOptima
+from javhar_ranking.condorcet.optima.optima import Optima
+from javhar_ranking.condorcet.optima.optimal_ranking import (
+    OptimalRanking,
 )
-from javhar_ranking.condorcet.optima.exact_optima import CondorcetExactOptima
 from javhar_ranking.dtypes.ranking import Ranking
 from javhar_ranking.dtypes.segmented_ranking import SegmentedRanking
 
 
-def _matrix(entries: dict[str, int]) -> CondorcetMatrix[str]:
-    builder = CondorcetMatrixBuilder[str](list("abcdexyz"))
+def _matrix(entries: dict[str, int]) -> Matrix[str]:
+    builder = MatrixBuilder[str](list("abcdexyz"))
     for pair, value in entries.items():
         builder.set_entry(pair[0], pair[1], value)
     return builder.build()
@@ -28,9 +28,9 @@ ENTRIES = {"ab": 1, "ac": 1, "ad": 1, "bc": 1, "cd": 1, "db": 1}
 ENTRIES |= {"be": 1, "ce": 1, "de": 1, "xy": 1}
 
 
-def _ranking(*, tiebreak: bool) -> CondorcetOptimalRanking[str]:
-    return CondorcetOptimalRanking[str](
-        matrix=_matrix(ENTRIES), optima=CondorcetExactOptima, tiebreak=tiebreak
+def _ranking(*, tiebreak: bool) -> OptimalRanking[str]:
+    return OptimalRanking[str](
+        matrix=_matrix(ENTRIES), optima=ExactOptima, tiebreak=tiebreak
     )
 
 
@@ -40,7 +40,7 @@ def _orders(ranking: SegmentedRanking[str]) -> list[set[str]]:
     ]
 
 
-def _cluster_orders(optimal: CondorcetOptimalRanking[str]) -> list[list[set[str]]]:
+def _cluster_orders(optimal: OptimalRanking[str]) -> list[list[set[str]]]:
     return sorted((_orders(cluster) for cluster in optimal.ranking.clusters), key=len)
 
 
@@ -62,8 +62,8 @@ def test_tiebreak_narrows_an_uneven_cycle(
     tiebreak: bool, cycle_orders: set[str]
 ) -> None:
     uneven = {"ab": 1, "ac": -1, "ad": 1, "bc": 1, "bd": 2, "cd": 4}
-    optimal = CondorcetOptimalRanking[str](
-        matrix=_matrix(uneven), optima=CondorcetExactOptima, tiebreak=tiebreak
+    optimal = OptimalRanking[str](
+        matrix=_matrix(uneven), optima=ExactOptima, tiebreak=tiebreak
     )
     (cluster,) = optimal.ranking.clusters
     assert _orders(cluster) == [cycle_orders, {"d"}]
@@ -75,14 +75,14 @@ class _CountingOptima:
 
     sizes: list[int]
 
-    def __call__(self, *, matrix: CondorcetMatrix[str]) -> CondorcetOptima[str]:
+    def __call__(self, *, matrix: Matrix[str]) -> Optima[str]:
         self.sizes.append(matrix.num_items)
-        return CondorcetExactOptima[str](matrix=matrix)
+        return ExactOptima[str](matrix=matrix)
 
 
 def test_optima_only_see_components_of_more_than_one() -> None:
     counting = _CountingOptima(sizes=[])
-    optimal = CondorcetOptimalRanking[str](
+    optimal = OptimalRanking[str](
         matrix=_matrix(ENTRIES), optima=counting, tiebreak=False
     )
     assert len(optimal.ranking.clusters) == 2
@@ -90,8 +90,8 @@ def test_optima_only_see_components_of_more_than_one() -> None:
 
 
 def test_single_cluster_order() -> None:
-    optimal = CondorcetOptimalRanking[str](
-        matrix=_matrix({"ab": 1, "bc": 1}), optima=CondorcetExactOptima, tiebreak=True
+    optimal = OptimalRanking[str](
+        matrix=_matrix({"ab": 1, "bc": 1}), optima=ExactOptima, tiebreak=True
     )
     (cluster,) = optimal.ranking.clusters
     assert cluster.arbitrary == Ranking[str].of("abc")

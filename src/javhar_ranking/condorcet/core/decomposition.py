@@ -9,11 +9,11 @@ from javhar_util.graphs.condensation import condense
 from javhar_util.graphs.digraph import DiGraph, DiGraphBuilder
 from javhar_util.immutables import ZSet, ZVec
 
-from javhar_ranking.condorcet.core.condorcet_matrix import CondorcetMatrix
+from javhar_ranking.condorcet.core.matrix import Matrix
 
 
 @dc.dataclass(frozen=True, kw_only=True)
-class CondorcetDecomposition[Participant: Hashable]:
+class Decomposition[Participant: Hashable]:
     """
     Splits a Condorcet matrix into the parts that can be optimized separately.
 
@@ -25,14 +25,14 @@ class CondorcetDecomposition[Participant: Hashable]:
     preference between them, direct or indirect, are in an arbitrary order.
     """
 
-    matrix: CondorcetMatrix[Participant]
+    matrix: Matrix[Participant]
 
     @cached_property
     def unplaced(self) -> ZSet[Participant]:
         return ZSet(next(iter(group)) for group in self._groups if len(group) == 1)
 
     @cached_property
-    def clusters(self) -> ZSet[CondorcetCluster[Participant]]:
+    def clusters(self) -> ZSet[Cluster[Participant]]:
         return ZSet(self._cluster(group) for group in self._groups if len(group) > 1)
 
     @cached_property
@@ -49,20 +49,20 @@ class CondorcetDecomposition[Participant: Hashable]:
     def _groups(self) -> ZSet[ZSet[Participant]]:
         return weak_components(self._preferences)
 
-    def _cluster(self, group: ZSet[Participant]) -> CondorcetCluster[Participant]:
+    def _cluster(self, group: ZSet[Participant]) -> Cluster[Participant]:
         order = condense(self._preferences.subgraph(group)).topology.order
-        return CondorcetCluster(
+        return Cluster(
             components=ZVec(self._submatrix(component.nodes) for component in order)
         )
 
-    def _submatrix(self, members: ZSet[Participant]) -> CondorcetMatrix[Participant]:
+    def _submatrix(self, members: ZSet[Participant]) -> Matrix[Participant]:
         return self.matrix.restricted_to(i for i in self.matrix.items if i in members)
 
 
 @dc.dataclass(frozen=True, kw_only=True)
-class CondorcetCluster[Participant: Hashable]:
+class Cluster[Participant: Hashable]:
     """
-    The irreducible components of one cluster of a `CondorcetDecomposition`, in order.
+    The irreducible components of one cluster of a `Decomposition`, in order.
     """
 
-    components: ZVec[CondorcetMatrix[Participant]]
+    components: ZVec[Matrix[Participant]]

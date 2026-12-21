@@ -4,7 +4,7 @@ import dataclasses as dc
 
 
 @dc.dataclass(frozen=True, order=True)
-class CondorcetPenalty:
+class Penalty:
     r"""
     The penalty of arranging items against the preferences of a Condorcet matrix $M$:
     a sum of pair penalties, where ranking $i$ ahead of $j$ costs $\max(0, -M_{ij})$.
@@ -17,11 +17,11 @@ class CondorcetPenalty:
         if self.value < 0:
             raise ValueError(f"A penalty must be non-negative, not {self.value}.")
 
-    def __add__(self, other: CondorcetPenalty) -> CondorcetPenalty:
-        return CondorcetPenalty(value=self.value + other.value)
+    def __add__(self, other: Penalty) -> Penalty:
+        return Penalty(value=self.value + other.value)
 
     def __str__(self) -> str:
         return str(self.value)
 
 
-NO_PENALTY = CondorcetPenalty(value=0)
+NO_PENALTY = Penalty(value=0)

@@ -5,12 +5,12 @@ from collections.abc import Hashable, Iterable
 
 from javhar_util.immutables import ZSet
 
-from javhar_ranking.condorcet.core.condorcet_penalty import CondorcetPenalty
+from javhar_ranking.condorcet.core.penalty import Penalty
 from javhar_ranking.dtypes.split import Split
 
 
 @dc.dataclass(frozen=True, kw_only=True)
-class CondorcetSplits[Participant: Hashable]:
+class TiedSplits[Participant: Hashable]:
     r"""
     A non-empty set of splits of the same items, with heads of the same size, all
     having the same Condorcet penalty.
@@ -23,7 +23,7 @@ class CondorcetSplits[Participant: Hashable]:
     head and tail of the split.
     """
 
-    penalty: CondorcetPenalty
+    penalty: Penalty
     splits: ZSet[Split[Participant]]
 
     def __post_init__(self) -> None:
@@ -38,12 +38,12 @@ class CondorcetSplits[Participant: Hashable]:
     def of_tails(
         cls,
         *,
-        penalty: CondorcetPenalty,
+        penalty: Penalty,
         tails: Iterable[Iterable[Participant]],
         items: Iterable[Participant],
-    ) -> CondorcetSplits[Participant]:
+    ) -> TiedSplits[Participant]:
         items_set = set(items)
-        return CondorcetSplits(
+        return TiedSplits(
             penalty=penalty,
             splits=ZSet(
                 Split[Participant].of(items_set - set(tail), tail) for tail in tails
@@ -52,7 +52,7 @@ class CondorcetSplits[Participant: Hashable]:
 
     def __str__(self) -> str:
         splits_str = "{" + ", ".join(map(str, self.splits)) + "}"
-        return f"CondorcetSplits(penalty={self.penalty}, splits={splits_str})"
+        return f"TiedSplits(penalty={self.penalty}, splits={splits_str})"
 
 
 def _items[Participant: Hashable](split: Split[Participant]) -> frozenset[Participant]:

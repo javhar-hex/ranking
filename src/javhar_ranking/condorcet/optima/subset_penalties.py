@@ -9,39 +9,39 @@ from javhar_util.dtypes.bitmask import BitMask, num_masks
 from javhar_util.immutables import ZVec
 from numpy.typing import NDArray
 
-from javhar_ranking.condorcet.core.condorcet_matrix import CondorcetMatrix
-from javhar_ranking.condorcet.core.condorcet_penalty import CondorcetPenalty
+from javhar_ranking.condorcet.core.matrix import Matrix
+from javhar_ranking.condorcet.core.penalty import Penalty
 
 
 @dc.dataclass(frozen=True, kw_only=True)
-class CondorcetSubsetPenalties[Participant: Hashable]:
+class SubsetPenalties[Participant: Hashable]:
     r"""
     The penalties of arranging each subset of a Condorcet matrix's items, from which the
     optimal Condorcet rankings and splits follow. A subset $S$ of the $n$ items is
     represented by a `BitMask`. All penalties are computed lazily, on first use.
     """
 
-    matrix: CondorcetMatrix[Participant]
+    matrix: Matrix[Participant]
 
     @property
     def items(self) -> ZVec[Participant]:
         return self.matrix.items
 
     @property
-    def optimal_penalty(self) -> CondorcetPenalty:
+    def optimal_penalty(self) -> Penalty:
         """
         Minimal penalty of arranging all the items.
         """
         return self.optimal_penalty_of(BitMask.universe(self.matrix.num_items))
 
-    def optimal_penalty_of(self, mask: BitMask) -> CondorcetPenalty:
+    def optimal_penalty_of(self, mask: BitMask) -> Penalty:
         r"""
         Minimal penalty of arranging the items in $S$: the minimum over $s \in S$ of the
         optimal penalty of $S \setminus \{s\}$ plus the incremental penalty of $s$ ahead of it.
         """
         return _penalty(self._optimal_penalties[mask])
 
-    def incremental_penalty(self, idx: int, mask: BitMask) -> CondorcetPenalty:
+    def incremental_penalty(self, idx: int, mask: BitMask) -> Penalty:
         """
         Penalty of arranging the item at `idx` ahead of the items in `mask`, which must
         not contain `idx`.
@@ -86,12 +86,12 @@ class CondorcetSubsetPenalties[Participant: Hashable]:
 
 @dc.dataclass(frozen=True, kw_only=True)
 class OptimalTails:
-    penalty: CondorcetPenalty
+    penalty: Penalty
     tails: ZVec[BitMask]
 
 
 def _incremental_penalties[Participant: Hashable](
-    matrix: CondorcetMatrix[Participant],
+    matrix: Matrix[Participant],
 ) -> NDArray[np.float64]:
     penalties = np.zeros(
         (matrix.num_items, num_masks(matrix.num_items)), dtype=np.float64
@@ -139,10 +139,10 @@ def _nonempty_masks(num_items: int) -> Iterator[BitMask]:
     return (BitMask.of(m) for m in range(1, num_masks(num_items)))
 
 
-def _penalty(penalty: np.float64) -> CondorcetPenalty:
+def _penalty(penalty: np.float64) -> Penalty:
     # The tables are float only so that `nan` can mark impossible entries; every
     # actual penalty is a sum of integer matrix entries, so this conversion is exact.
-    return CondorcetPenalty(value=int(penalty))
+    return Penalty(value=int(penalty))
 
 
 def _read_only[Scalar: np.generic](arr: NDArray[Scalar]) -> NDArray[Scalar]:

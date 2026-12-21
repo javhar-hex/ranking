@@ -1,14 +1,14 @@
 import pytest
 
-from javhar_ranking.condorcet.core.condorcet_penalty import CondorcetPenalty
-from javhar_ranking.condorcet.core.condorcet_rankings import CondorcetRankings
+from javhar_ranking.condorcet.core.penalty import Penalty
+from javhar_ranking.condorcet.core.tied_rankings import TiedRankings
 from javhar_ranking.dtypes.ranking import Ranking
 
-PENALTY = CondorcetPenalty(value=3)
+PENALTY = Penalty(value=3)
 
 
-def _rankings(*orders: str) -> CondorcetRankings[str]:
-    return CondorcetRankings[str].of(
+def _rankings(*orders: str) -> TiedRankings[str]:
+    return TiedRankings[str].of(
         penalty=PENALTY, rankings=[list(order) for order in orders], is_truncated=False
     )
 
@@ -29,7 +29,7 @@ def test_duplicate_rankings_collapse() -> None:
 
 def test_str() -> None:
     assert str(_rankings("AB")) == (
-        "CondorcetRankings(penalty=3, rankings={Ranking(A, B)}, is_truncated=False)"
+        "TiedRankings(penalty=3, rankings={Ranking(A, B)}, is_truncated=False)"
     )
 
 

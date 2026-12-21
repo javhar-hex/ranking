@@ -1,17 +1,17 @@
 import pytest
 from javhar_util.immutables import ZMap, ZVec
 
-from javhar_ranking.condorcet.core.condorcet_matrix import (
-    CondorcetMatrix,
-    CondorcetMatrixBuilder,
+from javhar_ranking.condorcet.core.matrix import (
+    Matrix,
+    MatrixBuilder,
 )
 
 ABC = ["A", "B", "C"]
 ENTRIES = [[0, 1, -2], [-1, 0, 4], [2, -4, 0]]
 
 
-def _matrix(items: list[str], entries: list[list[int]]) -> CondorcetMatrix[str]:
-    return CondorcetMatrix(items=ZVec(items), entries=_zvec(entries))
+def _matrix(items: list[str], entries: list[list[int]]) -> Matrix[str]:
+    return Matrix(items=ZVec(items), entries=_zvec(entries))
 
 
 def _zvec(entries: list[list[int]]) -> ZVec[ZVec[int]]:
@@ -68,7 +68,7 @@ def test_sign() -> None:
 
 def test_builder() -> None:
     matrix = (
-        CondorcetMatrixBuilder[str](["A", "B", "C", "D"])
+        MatrixBuilder[str](["A", "B", "C", "D"])
         .set_entry("A", "B", 3)
         .set_entry("B", "C", 5)
         .set_entry("D", "A", 8)
@@ -79,29 +79,27 @@ def test_builder() -> None:
 
 
 def test_builder_set_entry_replaces() -> None:
-    matrix = (
-        CondorcetMatrixBuilder[str](ABC).set_entry("A", "B", 3).set_entry("B", "A", 2)
-    )
+    matrix = MatrixBuilder[str](ABC).set_entry("A", "B", 3).set_entry("B", "A", 2)
     assert matrix.build().entry(0, 1) == -2
 
 
 def test_builder_unknown_item() -> None:
     with pytest.raises(ValueError):
-        CondorcetMatrixBuilder[str](ABC).set_entry("A", "E", 3)
+        MatrixBuilder[str](ABC).set_entry("A", "E", 3)
 
 
 def test_builder_rejects_self_entry() -> None:
     with pytest.raises(ValueError):
-        CondorcetMatrixBuilder[str](ABC).set_entry("A", "A", 3)
+        MatrixBuilder[str](ABC).set_entry("A", "A", 3)
 
 
 def test_builder_rejects_duplicate_items() -> None:
     with pytest.raises(ValueError):
-        CondorcetMatrixBuilder[str](["A", "B", "A"])
+        MatrixBuilder[str](["A", "B", "A"])
 
 
 def test_built_matrix_is_unaffected_by_later_builder_calls() -> None:
-    builder = CondorcetMatrixBuilder[str](ABC).set_entry("A", "B", 3)
+    builder = MatrixBuilder[str](ABC).set_entry("A", "B", 3)
     first = builder.build()
     builder.set_entry("A", "C", 5)
     assert first == _matrix(ABC, [[0, 3, 0], [-3, 0, 0], [0, 0, 0]])

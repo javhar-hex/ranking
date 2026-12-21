@@ -1,6 +1,6 @@
 from javhar_util.immutables import ZSet
 
-from javhar_ranking.condorcet.optima.exact_optima import CondorcetExactOptima
+from javhar_ranking.condorcet.optima.exact_optima import ExactOptima
 from javhar_ranking.dtypes.clustered_ranking import ClusteredRanking
 from javhar_ranking.tournament.score_units import Votes
 from javhar_ranking.tournament.tournament import Tournament, TournamentBuilder
@@ -16,7 +16,7 @@ def _tournament(paths: list[str]) -> Tournament[str, Votes]:
 def _ranking(
     tournament: Tournament[str, Votes], *, tiebreak: bool
 ) -> ClusteredRanking[str]:
-    return tournament_ranking(tournament, optima=CondorcetExactOptima, tiebreak=tiebreak)
+    return tournament_ranking(tournament, optima=ExactOptima, tiebreak=tiebreak)
 
 
 def _only_cluster_orders(ranking: ClusteredRanking[str]) -> list[set[str]]:

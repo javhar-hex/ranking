@@ -5,12 +5,12 @@ from collections.abc import Hashable, Iterable, Sequence
 
 from javhar_util.immutables import ZSet
 
-from javhar_ranking.condorcet.core.condorcet_penalty import CondorcetPenalty
+from javhar_ranking.condorcet.core.penalty import Penalty
 from javhar_ranking.dtypes.ranking import Ranking
 
 
 @dc.dataclass(frozen=True, kw_only=True)
-class CondorcetRankings[Participant: Hashable]:
+class TiedRankings[Participant: Hashable]:
     r"""
     A non-empty set of rankings of the same items, all having the same Condorcet penalty.
 
@@ -25,7 +25,7 @@ class CondorcetRankings[Participant: Hashable]:
     not, then this set is complete.
     """
 
-    penalty: CondorcetPenalty
+    penalty: Penalty
     rankings: ZSet[Ranking[Participant]]
     is_truncated: bool
 
@@ -39,10 +39,10 @@ class CondorcetRankings[Participant: Hashable]:
     def of(
         cls,
         *,
-        penalty: CondorcetPenalty,
+        penalty: Penalty,
         rankings: Iterable[Sequence[Participant]],
         is_truncated: bool,
-    ) -> CondorcetRankings[Participant]:
+    ) -> TiedRankings[Participant]:
         return cls(
             penalty=penalty,
             rankings=ZSet(Ranking[Participant].of(ranking) for ranking in rankings),
@@ -52,7 +52,7 @@ class CondorcetRankings[Participant: Hashable]:
     def __str__(self) -> str:
         rankings_str = "{" + ", ".join(map(str, self.rankings)) + "}"
         return (
-            f"CondorcetRankings(penalty={self.penalty}, "
+            f"TiedRankings(penalty={self.penalty}, "
             f"rankings={rankings_str}, "
             f"is_truncated={self.is_truncated})"
         )

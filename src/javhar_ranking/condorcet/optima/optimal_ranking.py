@@ -6,16 +6,16 @@ from functools import cached_property
 
 from javhar_util.immutables import ZSet
 
-from javhar_ranking.condorcet.core.condorcet_decomposition import (
-    CondorcetCluster,
-    CondorcetDecomposition,
+from javhar_ranking.condorcet.core.decomposition import (
+    Cluster,
+    Decomposition,
 )
-from javhar_ranking.condorcet.core.condorcet_matrix import CondorcetMatrix
-from javhar_ranking.condorcet.core.condorcet_ranking_tiebreak import (
-    CondorcetRankingTiebreak,
+from javhar_ranking.condorcet.core.matrix import Matrix
+from javhar_ranking.condorcet.core.ranking_tiebreak import (
+    RankingTiebreak,
 )
-from javhar_ranking.condorcet.core.condorcet_rankings import CondorcetRankings
-from javhar_ranking.condorcet.optima.condorcet_optima import CondorcetOptimaMethod
+from javhar_ranking.condorcet.core.tied_rankings import TiedRankings
+from javhar_ranking.condorcet.optima.optima import OptimaMethod
 from javhar_ranking.dtypes.clustered_ranking import ClusteredRanking
 from javhar_ranking.dtypes.segmented_ranking import (
     SegmentedRanking,
@@ -24,29 +24,27 @@ from javhar_ranking.dtypes.segmented_ranking import (
 
 
 @dc.dataclass(frozen=True, kw_only=True)
-class CondorcetOptimalRanking[Participant: Hashable]:
+class OptimalRanking[Participant: Hashable]:
     """
     The optimal ranking of a whole Condorcet matrix. The matrix is decomposed into
-    clusters of irreducible components (see `CondorcetDecomposition`), `optima` finds
+    clusters of irreducible components (see `Decomposition`), `optima` finds
     the optima of each component of more than one participant, and with `tiebreak`
-    those are narrowed down by `CondorcetRankingTiebreak` against the whole matrix.
+    those are narrowed down by `RankingTiebreak` against the whole matrix.
     """
 
-    matrix: CondorcetMatrix[Participant]
-    optima: CondorcetOptimaMethod[Participant]
+    matrix: Matrix[Participant]
+    optima: OptimaMethod[Participant]
     tiebreak: bool
 
     @cached_property
     def ranking(self) -> ClusteredRanking[Participant]:
-        decomposition = CondorcetDecomposition(matrix=self.matrix)
+        decomposition = Decomposition(matrix=self.matrix)
         return ClusteredRanking(
             clusters=ZSet(self._ranking(cluster) for cluster in decomposition.clusters),
             unplaced=decomposition.unplaced,
         )
 
-    def _ranking(
-        self, cluster: CondorcetCluster[Participant]
-    ) -> SegmentedRanking[Participant]:
+    def _ranking(self, cluster: Cluster[Participant]) -> SegmentedRanking[Participant]:
         builder = SegmentedRankingBuilder[Participant]()
         for component in cluster.components:
             if component.num_items == 1:
@@ -56,10 +54,10 @@ class CondorcetOptimalRanking[Participant: Hashable]:
         return builder.build()
 
     def _component_rankings(
-        self, component: CondorcetMatrix[Participant]
-    ) -> CondorcetRankings[Participant]:
+        self, component: Matrix[Participant]
+    ) -> TiedRankings[Participant]:
         candidates = self.optima(matrix=component).rankings()
         if not self.tiebreak or len(candidates.rankings) == 1:
             return candidates
-        tiebreak = CondorcetRankingTiebreak(candidates=candidates, matrix=self.matrix)
+        tiebreak = RankingTiebreak(candidates=candidates, matrix=self.matrix)
         return tiebreak.optimum
