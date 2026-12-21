@@ -11,7 +11,7 @@ license = "Apache-2.0"
 authors = [{ name = "Jack Javhar" }]
 requires-python = ">=3.12"
 dependencies = [
-  "javhar-util @ git+https://github.com/javhar-hex/util@ed43da851cddf612352e12ce73f6671a6250a581",
+  "javhar-util @ git+https://github.com/javhar-hex/util@2df604c27580da3b69ba4cf6aaca133b655c2c56",
   # pandas' Styler, used by javhar_ranking.format, imports jinja2 but doesn't require it.
   "jinja2>=3.1",
   "numpy>=1.26",
