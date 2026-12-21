@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "javhar-ranking"
+version = "0.1.0"
+description = "Condorcet rankings of tournaments: pairwise duels in, clustered rankings out."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Jack Javhar" }]
+requires-python = ">=3.12"
+dependencies = [
+  "javhar-util @ git+https://github.com/javhar-hex/util@ed43da851cddf612352e12ce73f6671a6250a581",
+  # pandas' Styler, used by javhar_ranking.format, imports jinja2 but doesn't require it.
+  "jinja2>=3.1",
+  "numpy>=1.26",
+  "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5", "pandas-stubs"]
+
+[project.urls]
+Repository = "https://github.com/javhar-hex/ranking"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+javhar_ranking = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --maxfail=1"
+
+[tool.ruff]
+line-length = 89
+# Markdown holds prose and illustrative snippets, not code to reformat.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.mypy]
+strict = true
+mypy_path = ["src"]
+explicit_package_bases = true

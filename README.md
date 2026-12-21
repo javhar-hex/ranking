@@ -1,6 +1,50 @@
 # javhar-ranking
 
-Condorcet rankings of tournaments.
+Condorcet rankings of tournaments. Feed in pairwise results (votes, ballots or match
+wins), and get back the rankings that disagree with the fewest pairwise majorities,
+grouped into clusters where the majorities leave the order open.
+
+## Example
+
+```python
+from javhar_ranking.condorcet.optima.exact_optima import CondorcetExactOptima
+from javhar_ranking.tournament.score_units import Votes
+from javhar_ranking.tournament.tournament import TournamentBuilder
+from javhar_ranking.tournament_ranking import tournament_ranking
+
+ballots = ["abcde", "acdbe", "adbce", "ba", "ce"]
+tournament = TournamentBuilder[str, Votes]().add_paths(list(b) for b in ballots).build()
+ranking = tournament_ranking(tournament, optima=CondorcetExactOptima, tiebreak=True)
+```
+
+## Packages
+
+- `javhar_ranking.tournament`: `Tournament`, a set of pairwise duels and their scores,
+  built with `TournamentBuilder`.
+- `javhar_ranking.condorcet.core`: the Condorcet matrix of a tournament, its
+  decomposition into clusters, and the penalty of a ranking against it.
+- `javhar_ranking.condorcet.optima`: ways to find a cluster's optimal rankings, such as
+  `CondorcetExactOptima`.
+- `javhar_ranking.dtypes`: rankings, segmented rankings and clustered rankings.
+- `javhar_ranking.format`: a tournament as a table, and a pandas `Styler` for it.
+
+## Installation
+
+```
+pip install "javhar-ranking @ git+https://github.com/javhar-hex/ranking"
+```
+
+Requires Python 3.12 or later. Depends on
+[javhar-util](https://github.com/javhar-hex/util), numpy and pandas.
+
+## Development
+
+```
+pip install -e ".[dev]"
+pytest
+mypy src tests
+ruff check && ruff format --check
+```
 
 ## Licence
 
