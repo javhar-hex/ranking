@@ -1,0 +1,22 @@
+# Redraws this repo's dependency diagram at tools.javhar.net/deps/ after every push to
+# main, by starting the tools repo's deploy workflow. Needs the secret
+# TOOLS_DEPLOY_TOKEN: a fine-grained token with Actions read and write on
+# javhar-hex/tools, and nothing else.
+
+name: Update dependency diagram
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  start-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the tools.javhar.net deploy
+        env:
+          GH_TOKEN: ${{ secrets.TOOLS_DEPLOY_TOKEN }}
+          REASON: push to ${{ github.repository }} at ${{ github.sha }}
+        run: gh workflow run deploy.yml --repo javhar-hex/tools --ref main -f "reason=$REASON"
