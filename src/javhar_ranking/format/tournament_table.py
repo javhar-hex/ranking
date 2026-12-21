@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses as dc
 from collections.abc import Hashable
+from functools import cached_property
 
 from javhar_util.immutables import ZVec
 
@@ -12,46 +13,51 @@ from javhar_ranking.tournament.score_units import Matches
 from javhar_ranking.tournament.tournament import Tournament
 
 
-@dc.dataclass(frozen=True)
+@dc.dataclass(frozen=True, kw_only=True)
 class TournamentTable[Participant: Hashable, ScoreUnit]:
     """
     A presentation-neutral cross table of a tournament: its sides in the order of a
     ranking, with the head-to-head score of every pair, and each side's match results
     and total score. Renderers turn it into a notebook table, JSON for a web app, and
     so on.
+
+    `order` may leave out sides of the tournament. Those get no row or column, but still
+    count towards the match results and total scores of the others.
     """
 
-    rows: ZVec[TournamentTableRow[Participant, ScoreUnit]]
+    tournament: Tournament[Participant, ScoreUnit]
+    order: Ranking[Participant]
 
     def __post_init__(self) -> None:
-        if len({row.side for row in self.rows}) != len(self.rows):
-            raise ValueError("Each side must have exactly one row.")
-        for idx, row in enumerate(self.rows):
-            if len(row.cells) != len(self.rows):
-                raise ValueError(f"Row {row.side} does not have one cell per side.")
-            for col, cell in enumerate(row.cells):
-                if (cell is None) != (col == idx):
-                    raise ValueError(
-                        f"Row {row.side} must be empty on the diagonal only."
-                    )
-
-    @classmethod
-    def of(
-        cls, tournament: Tournament[Participant, ScoreUnit], order: Ranking[Participant]
-    ) -> TournamentTable[Participant, ScoreUnit]:
-        unknown = [side for side in order if side not in tournament.sides]
+        tournament_sides = self.tournament.sides
+        unknown = [side for side in self.order if side not in tournament_sides]
         if unknown:
             raise ValueError(f"Sides not in the tournament: {unknown}")
-        return cls(
-            rows=ZVec(
-                TournamentTableRow[Participant, ScoreUnit].of(tournament, order, idx)
-                for idx in range(len(order))
-            )
-        )
 
     @property
     def sides(self) -> ZVec[Participant]:
-        return ZVec(row.side for row in self.rows)
+        return self.order.items
+
+    @cached_property
+    def rows(self) -> ZVec[TournamentTableRow[Participant, ScoreUnit]]:
+        return ZVec(self._row(idx) for idx in range(len(self.order)))
+
+    def _row(self, idx: int) -> TournamentTableRow[Participant, ScoreUnit]:
+        side = self.order[idx]
+        return TournamentTableRow(
+            side=side,
+            cells=ZVec(
+                None
+                if col == idx
+                else TournamentTableCell(
+                    score=self.tournament.score_or_zero(side, opponent),
+                    ranked_above=idx < col,
+                )
+                for col, opponent in enumerate(self.order)
+            ),
+            match_results=self.tournament.match_results(side),
+            total_score=self.tournament.total_score(side),
+        )
 
 
 @dc.dataclass(frozen=True, kw_only=True)
@@ -65,42 +71,17 @@ class TournamentTableRow[Participant: Hashable, ScoreUnit]:
     match_results: DuelScore[Matches]
     total_score: DuelScore[ScoreUnit]
 
-    @classmethod
-    def of(
-        cls,
-        tournament: Tournament[Participant, ScoreUnit],
-        order: Ranking[Participant],
-        idx: int,
-    ) -> TournamentTableRow[Participant, ScoreUnit]:
-        side = order[idx]
-        return cls(
-            side=side,
-            cells=ZVec(
-                None
-                if col == idx
-                else TournamentTableCell[ScoreUnit].of(
-                    tournament.score_or_zero(side, opponent), ranked_above=idx < col
-                )
-                for col, opponent in enumerate(order)
-            ),
-            match_results=tournament.match_results(side),
-            total_score=tournament.total_score(side),
-        )
-
 
 @dc.dataclass(frozen=True, kw_only=True)
 class TournamentTableCell[ScoreUnit]:
     """
-    One off-diagonal cell: the row side's score against the column side.
+    One off-diagonal cell: the row side's score against the column side, and whether the
+    row side is ranked above the column side.
     """
 
     score: DuelScore[ScoreUnit]
-    outcome: RankedOutcome
+    ranked_above: bool
 
-    @classmethod
-    def of(
-        cls, score: DuelScore[ScoreUnit], *, ranked_above: bool
-    ) -> TournamentTableCell[ScoreUnit]:
-        return cls(
-            score=score, outcome=RankedOutcome.of(score, ranked_above=ranked_above)
-        )
+    @property
+    def outcome(self) -> RankedOutcome:
+        return RankedOutcome.of(self.score, ranked_above=self.ranked_above)
