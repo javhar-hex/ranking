@@ -18,8 +18,8 @@ class Matrix[Participant: Hashable]:
     Antisymmetric matrix of scores between each pair of items: $M^\intercal = -M$, so
     in particular the diagonal is zero. The rows and columns are labelled by `items`,
     in order. A positive entry $M_{ij} > 0$ indicates that $i$ should preferably be
-    ranked ahead of $j$. Conversely, if $M_{ij} < 0$ then $-M_{ij}$ is the penalty
-    incurred by ranking $i$ ahead of $j$.
+    ranked ahead of $j$. Conversely, if $M_{ij} < 0$ then ranking $i$ ahead of $j$
+    incurs a `penalty`.
 
     To build one entry by entry, use `MatrixBuilder`.
     """
@@ -81,7 +81,8 @@ class Matrix[Participant: Hashable]:
         r"""
         Penalty of ranking `lhs` ahead of `rhs`, both positions in `items`. If $M$
         is the Condorcet matrix, the penalty of ranking $i$ ahead of $j$ is
-        $\max(0, -M_{ij})$.
+        $\max(0, -M_{ij})$. For example, if the entries are score differences, then a
+        score of 3-4 has penalty 1, and a score of 1-6 has penalty 5.
         """
         return Penalty(value=max(-self.entry(lhs, rhs), 0))
 

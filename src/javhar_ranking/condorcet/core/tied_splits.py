@@ -11,16 +11,12 @@ from javhar_ranking.dtypes.split import Split
 
 @dc.dataclass(frozen=True, kw_only=True)
 class TiedSplits[Participant: Hashable]:
-    r"""
+    """
     A non-empty set of splits of the same items, with heads of the same size, all
     having the same Condorcet penalty.
 
-    For a given Condorcet matrix $M$, the penalty of a pair $(i, j)$ of the items is
-    $\max(0, -M_{ij}) = \max(0, M_{ji})$. It is the Condorcet penalty of ranking $i$
-    ahead of $j$.
-
-    The penalty of a split is the sum of the penalties over the Cartesian product of the
-    head and tail of the split.
+    The penalty of a split is the sum of `Matrix.penalty` over the Cartesian product of
+    the head and tail of the split.
     """
 
     penalty: Penalty
