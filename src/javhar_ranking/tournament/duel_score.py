@@ -35,6 +35,6 @@ class DuelScore[ScoreUnit]:
     @property
     def swapped(self) -> DuelScore[ScoreUnit]:
         """
-        The same score from the point of view of the other side.
+        The same score from the point of view of the other participant.
         """
         return DuelScore[ScoreUnit](lhs=self.rhs, rhs=self.lhs)

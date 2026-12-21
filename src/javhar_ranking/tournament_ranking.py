@@ -30,7 +30,7 @@ def tournament_ranking[Participant: Hashable, ScoreUnit](
 def _condorcet_matrix[Participant: Hashable, ScoreUnit](
     tournament: Tournament[Participant, ScoreUnit],
 ) -> CondorcetMatrix[Participant]:
-    builder = CondorcetMatrixBuilder[Participant](tournament.sides)
+    builder = CondorcetMatrixBuilder[Participant](tournament.participants)
     for duel in tournament.duels():
         builder.set_entry(duel.lhs, duel.rhs, duel.score.lhs - duel.score.rhs)
     return builder.build()

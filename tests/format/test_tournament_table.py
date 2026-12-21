@@ -25,7 +25,7 @@ def _cell(lhs: int, rhs: int) -> DuelScore[Votes]:
 
 
 def test_rows_follow_the_order() -> None:
-    assert _table(["B", "A", "C"]).sides == ZVec(["B", "A", "C"])
+    assert _table(["B", "A", "C"]).participants == ZVec(["B", "A", "C"])
 
 
 def test_cells_carry_score_and_ranked_above() -> None:
@@ -39,7 +39,7 @@ def test_cells_carry_score_and_ranked_above() -> None:
     )
 
 
-def test_higher_side_losing_to_lower_is_a_violating_loss() -> None:
+def test_higher_participant_losing_to_lower_is_a_violating_loss() -> None:
     cell = _table(["B", "A", "C"]).rows[0].cells[1]
     assert cell is not None and cell.outcome == VIOLATING_LOSS
 
@@ -49,7 +49,7 @@ def test_win_and_tie_outcomes() -> None:
     assert [cell.outcome if cell else None for cell in cells] == [None, TIE, WIN]
 
 
-def test_lower_side_beating_higher_is_a_violating_win() -> None:
+def test_lower_participant_beating_higher_is_a_violating_win() -> None:
     cell = _table(["B", "A", "C"]).rows[1].cells[0]
     assert cell is not None and cell.outcome == VIOLATING_WIN
 
@@ -60,12 +60,12 @@ def test_row_totals() -> None:
     assert row.total_score == _cell(0, 2)
 
 
-def test_unknown_side_is_rejected() -> None:
+def test_unknown_participant_is_rejected() -> None:
     with pytest.raises(ValueError):
         _table(["A", "B", "Z"])
 
 
-def test_side_left_out_of_the_order_still_counts_in_the_totals() -> None:
+def test_participant_left_out_of_the_order_still_counts_in_the_totals() -> None:
     table = _table(["B", "A"])
     assert len(table.rows) == 2
     assert table.rows[0].match_results == DuelScore[Matches](lhs=0, rhs=2)
