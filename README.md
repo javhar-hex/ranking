@@ -7,14 +7,14 @@ grouped into clusters where the majorities leave the order open.
 ## Example
 
 ```python
-from javhar_ranking.condorcet.optima.exact_optima import CondorcetExactOptima
+from javhar_ranking.condorcet.optima.exact_optima import ExactOptima
 from javhar_ranking.tournament.score_units import Votes
 from javhar_ranking.tournament.tournament import TournamentBuilder
 from javhar_ranking.tournament_ranking import tournament_ranking
 
 ballots = ["abcde", "acdbe", "adbce", "ba", "ce"]
 tournament = TournamentBuilder[str, Votes]().add_paths(list(b) for b in ballots).build()
-ranking = tournament_ranking(tournament, optima=CondorcetExactOptima, tiebreak=True)
+ranking = tournament_ranking(tournament, optima=ExactOptima, tiebreak=True)
 ```
 
 ## Packages
@@ -24,7 +24,7 @@ ranking = tournament_ranking(tournament, optima=CondorcetExactOptima, tiebreak=T
 - `javhar_ranking.condorcet.core`: the Condorcet matrix of a tournament, its
   decomposition into clusters, and the penalty of a ranking against it.
 - `javhar_ranking.condorcet.optima`: ways to find a cluster's optimal rankings, such as
-  `CondorcetExactOptima`.
+  `ExactOptima`.
 - `javhar_ranking.dtypes`: rankings, segmented rankings and clustered rankings.
 - `javhar_ranking.format`: a tournament as a table, and a pandas `Styler` for it.
 

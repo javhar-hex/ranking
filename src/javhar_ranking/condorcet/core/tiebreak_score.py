@@ -3,14 +3,14 @@ from __future__ import annotations
 import dataclasses as dc
 from collections.abc import Hashable
 
-from javhar_ranking.condorcet.core.condorcet_matrix import CondorcetMatrix
-from javhar_ranking.condorcet.core.condorcet_penalty import CondorcetPenalty
+from javhar_ranking.condorcet.core.matrix import Matrix
+from javhar_ranking.condorcet.core.penalty import Penalty
 from javhar_ranking.condorcet.core.penalty_calculator import ranking_penalty
 from javhar_ranking.dtypes.ranking import Ranking
 
 
 @dc.dataclass(order=True, frozen=True, kw_only=True)
-class CondorcetTiebreakScore:
+class TiebreakScore:
     """
     Four penalties of a ranking under a Condorcet matrix $M$, used to break ties
     between rankings with the same penalty under $M$:
@@ -27,15 +27,15 @@ class CondorcetTiebreakScore:
 
     # `order=True` compares the fields in declaration order, so this order *is* the
     # tiebreak rule: reordering the fields changes which ranking wins.
-    kemeny: CondorcetPenalty
-    borda: CondorcetPenalty
-    sign_kemeny: CondorcetPenalty
-    sign_borda: CondorcetPenalty
+    kemeny: Penalty
+    borda: Penalty
+    sign_kemeny: Penalty
+    sign_borda: Penalty
 
     @classmethod
     def of[Participant: Hashable](
-        cls, ranking: Ranking[Participant], matrix: CondorcetMatrix[Participant]
-    ) -> CondorcetTiebreakScore:
+        cls, ranking: Ranking[Participant], matrix: Matrix[Participant]
+    ) -> TiebreakScore:
         return cls(
             kemeny=ranking_penalty(ranking, matrix),
             borda=ranking_penalty(ranking, matrix.borda),

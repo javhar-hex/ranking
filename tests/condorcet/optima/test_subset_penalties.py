@@ -1,21 +1,21 @@
 import pytest
 from javhar_util.dtypes.bitmask import BitMask
 
-from javhar_ranking.condorcet.core.condorcet_matrix import CondorcetMatrixBuilder
-from javhar_ranking.condorcet.core.condorcet_penalty import CondorcetPenalty
-from javhar_ranking.condorcet.optima.subset_penalties import CondorcetSubsetPenalties
+from javhar_ranking.condorcet.core.matrix import MatrixBuilder
+from javhar_ranking.condorcet.core.penalty import Penalty
+from javhar_ranking.condorcet.optima.subset_penalties import SubsetPenalties
 
 ITEMS = "ABCDE"
 NUM_MASKS = 1 << len(ITEMS)
 
 
-def _penalties() -> CondorcetSubsetPenalties[str]:
+def _penalties() -> SubsetPenalties[str]:
     entries = {"AB": -4, "AC": 2, "AD": 1, "AE": -8, "BC": -128}
     entries |= {"BD": -32, "BE": 512, "CD": -16, "CE": 256, "DE": -64}
-    builder = CondorcetMatrixBuilder[str](list(ITEMS))
+    builder = MatrixBuilder[str](list(ITEMS))
     for pair, value in entries.items():
         builder.set_entry(pair[0], pair[1], value)
-    return CondorcetSubsetPenalties[str](matrix=builder.build())
+    return SubsetPenalties[str](matrix=builder.build())
 
 
 PENALTIES = _penalties()
@@ -65,7 +65,7 @@ def test_optimal_penalty_of() -> None:
 
 
 def test_optimal_penalty() -> None:
-    assert PENALTIES.optimal_penalty == CondorcetPenalty(value=50)
+    assert PENALTIES.optimal_penalty == Penalty(value=50)
 
 
 @pytest.mark.parametrize("idx", range(len(ITEMS)))
@@ -73,7 +73,7 @@ def test_incremental_penalty(idx: int) -> None:
     for mask, expected in enumerate(INCREMENTAL[idx]):
         if expected is not None:
             actual = PENALTIES.incremental_penalty(idx, BitMask.of(mask))
-            assert actual == CondorcetPenalty(value=expected)
+            assert actual == Penalty(value=expected)
 
 
 def test_incremental_penalty_rejects_item_in_mask() -> None:
@@ -86,5 +86,5 @@ def test_optimal_tails(tail_size: int) -> None:
     of_size = [m for m in range(NUM_MASKS) if m.bit_count() == tail_size]
     penalty = min(SPLIT[m] for m in of_size)
     best = PENALTIES.optimal_tails(tail_size)
-    assert best.penalty == CondorcetPenalty(value=penalty)
+    assert best.penalty == Penalty(value=penalty)
     assert list(best.tails) == [BitMask.of(m) for m in of_size if SPLIT[m] == penalty]

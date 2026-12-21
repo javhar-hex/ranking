@@ -9,11 +9,11 @@ import numpy as np
 import numpy.typing as npt
 from javhar_util.immutables import ZMap, ZVec
 
-from javhar_ranking.condorcet.core.condorcet_penalty import CondorcetPenalty
+from javhar_ranking.condorcet.core.penalty import Penalty
 
 
 @dc.dataclass(frozen=True, kw_only=True)
-class CondorcetMatrix[Participant: Hashable]:
+class Matrix[Participant: Hashable]:
     r"""
     Antisymmetric matrix of scores between each pair of items: $M^\intercal = -M$, so
     in particular the diagonal is zero. The rows and columns are labelled by `items`,
@@ -21,7 +21,7 @@ class CondorcetMatrix[Participant: Hashable]:
     ranked ahead of $j$. Conversely, if $M_{ij} < 0$ then $-M_{ij}$ is the penalty
     incurred by ranking $i$ ahead of $j$.
 
-    To build one entry by entry, use `CondorcetMatrixBuilder`.
+    To build one entry by entry, use `MatrixBuilder`.
     """
 
     items: ZVec[Participant]
@@ -48,7 +48,7 @@ class CondorcetMatrix[Participant: Hashable]:
         return ZMap({item: idx for idx, item in enumerate(self.items)})
 
     @cached_property
-    def borda(self) -> CondorcetMatrix[Participant]:
+    def borda(self) -> Matrix[Participant]:
         r"""
         The Borda transform of this matrix.
 
@@ -61,15 +61,15 @@ class CondorcetMatrix[Participant: Hashable]:
         """
         row_sums = self._arr.sum(axis=1, keepdims=True)
         col_sums = self._arr.sum(axis=0, keepdims=True)
-        return CondorcetMatrix(items=self.items, entries=_to_zvec(row_sums + col_sums))
+        return Matrix(items=self.items, entries=_to_zvec(row_sums + col_sums))
 
     @cached_property
-    def sign(self) -> CondorcetMatrix[Participant]:
+    def sign(self) -> Matrix[Participant]:
         """
         The sign of this matrix: every positive entry becomes +1 and every negative
         entry -1.
         """
-        return CondorcetMatrix(items=self.items, entries=_to_zvec(np.sign(self._arr)))
+        return Matrix(items=self.items, entries=_to_zvec(np.sign(self._arr)))
 
     def entry(self, lhs: int, rhs: int) -> int:
         """
@@ -77,17 +77,15 @@ class CondorcetMatrix[Participant: Hashable]:
         """
         return self.entries[lhs][rhs]
 
-    def penalty(self, lhs: int, rhs: int) -> CondorcetPenalty:
+    def penalty(self, lhs: int, rhs: int) -> Penalty:
         r"""
         Penalty of ranking `lhs` ahead of `rhs`, both positions in `items`. If $M$
         is the Condorcet matrix, the penalty of ranking $i$ ahead of $j$ is
         $\max(0, -M_{ij})$.
         """
-        return CondorcetPenalty(value=max(-self.entry(lhs, rhs), 0))
+        return Penalty(value=max(-self.entry(lhs, rhs), 0))
 
-    def restricted_to(
-        self, items: Iterable[Participant]
-    ) -> CondorcetMatrix[Participant]:
+    def restricted_to(self, items: Iterable[Participant]) -> Matrix[Participant]:
         """
         The submatrix of the given items, in the given order. Each must be one of
         `items`.
@@ -95,7 +93,7 @@ class CondorcetMatrix[Participant: Hashable]:
         kept = ZVec(items)
         positions = [self.index[item] for item in kept]
         submatrix = self._arr[np.ix_(positions, positions)]
-        return CondorcetMatrix(items=kept, entries=_to_zvec(submatrix))
+        return Matrix(items=kept, entries=_to_zvec(submatrix))
 
     @cached_property
     def _arr(self) -> npt.NDArray[np.int64]:
@@ -106,9 +104,9 @@ class CondorcetMatrix[Participant: Hashable]:
         return arr
 
 
-class CondorcetMatrixBuilder[Participant: Hashable]:
+class MatrixBuilder[Participant: Hashable]:
     """
-    Builds a `CondorcetMatrix` over the given items, starting from all zeros.
+    Builds a `Matrix` over the given items, starting from all zeros.
     """
 
     def __init__(self, items: Iterable[Participant]) -> None:
@@ -133,8 +131,8 @@ class CondorcetMatrixBuilder[Participant: Hashable]:
         self._mx[col, row] = -value
         return self
 
-    def build(self) -> CondorcetMatrix[Participant]:
-        return CondorcetMatrix(items=self._items, entries=_to_zvec(self._mx))
+    def build(self) -> Matrix[Participant]:
+        return Matrix(items=self._items, entries=_to_zvec(self._mx))
 
 
 def _to_zvec(arr: npt.NDArray[np.int64]) -> ZVec[ZVec[int]]:

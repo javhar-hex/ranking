@@ -2,20 +2,20 @@ from itertools import combinations
 
 import pytest
 
-from javhar_ranking.condorcet.core.condorcet_matrix import CondorcetMatrixBuilder
-from javhar_ranking.condorcet.core.condorcet_penalty import CondorcetPenalty
-from javhar_ranking.condorcet.core.condorcet_rankings import CondorcetRankings
-from javhar_ranking.condorcet.core.condorcet_splits import CondorcetSplits
-from javhar_ranking.condorcet.optima.exact_optima import CondorcetExactOptima
+from javhar_ranking.condorcet.core.matrix import MatrixBuilder
+from javhar_ranking.condorcet.core.penalty import Penalty
+from javhar_ranking.condorcet.core.tied_rankings import TiedRankings
+from javhar_ranking.condorcet.core.tied_splits import TiedSplits
+from javhar_ranking.condorcet.optima.exact_optima import ExactOptima
 
 ITEMS = "ABCDE"
 
 
-def _optima(entries: dict[str, int]) -> CondorcetExactOptima[str]:
-    builder = CondorcetMatrixBuilder[str](list(ITEMS))
+def _optima(entries: dict[str, int]) -> ExactOptima[str]:
+    builder = MatrixBuilder[str](list(ITEMS))
     for pair, value in entries.items():
         builder.set_entry(pair[0], pair[1], value)
-    return CondorcetExactOptima[str](matrix=builder.build())
+    return ExactOptima[str](matrix=builder.build())
 
 
 COMPLICATED = _optima(
@@ -31,17 +31,17 @@ CYCLE_ORDERS = ["ABCDE", "BCDEA", "CDEAB", "DEABC", "EABCD"]
 
 def _rankings(
     penalty: int, orders: list[str], *, is_truncated: bool = False
-) -> CondorcetRankings[str]:
-    return CondorcetRankings[str].of(
-        penalty=CondorcetPenalty(value=penalty),
+) -> TiedRankings[str]:
+    return TiedRankings[str].of(
+        penalty=Penalty(value=penalty),
         rankings=[list(order) for order in orders],
         is_truncated=is_truncated,
     )
 
 
-def _splits(penalty: int, tails: list[str]) -> CondorcetSplits[str]:
-    return CondorcetSplits[str].of_tails(
-        penalty=CondorcetPenalty(value=penalty),
+def _splits(penalty: int, tails: list[str]) -> TiedSplits[str]:
+    return TiedSplits[str].of_tails(
+        penalty=Penalty(value=penalty),
         tails=[list(tail) for tail in tails],
         items=list(ITEMS),
     )
@@ -59,7 +59,7 @@ def test_all_optimal_rankings(max_num: int | None) -> None:
 @pytest.mark.parametrize("max_num", [1, 2, 3, 4])
 def test_truncated_rankings(max_num: int) -> None:
     rankings = CYCLE.rankings(max_num)
-    assert rankings.penalty == CondorcetPenalty(value=3)
+    assert rankings.penalty == Penalty(value=3)
     assert rankings.is_truncated
     assert len(rankings.rankings) == max_num
     orders = {"".join(ranking) for ranking in rankings.rankings}

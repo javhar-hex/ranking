@@ -1,20 +1,20 @@
 from javhar_util.immutables import ZSet
 
-from javhar_ranking.condorcet.core.condorcet_decomposition import CondorcetDecomposition
-from javhar_ranking.condorcet.core.condorcet_matrix import CondorcetMatrixBuilder
+from javhar_ranking.condorcet.core.decomposition import Decomposition
+from javhar_ranking.condorcet.core.matrix import MatrixBuilder
 
 
-def _decomposition(entries: dict[str, int]) -> CondorcetDecomposition[str]:
-    builder = CondorcetMatrixBuilder[str](list("abcdxyz"))
+def _decomposition(entries: dict[str, int]) -> Decomposition[str]:
+    builder = MatrixBuilder[str](list("abcdxyz"))
     for pair, value in entries.items():
         builder.set_entry(pair[0], pair[1], value)
-    return CondorcetDecomposition[str](matrix=builder.build())
+    return Decomposition[str](matrix=builder.build())
 
 
 CYCLE_THEN_D_AND_XY = {"ab": 1, "bc": 1, "ca": 1, "cd": 2, "xy": 1}
 
 
-def _component_items(decomposition: CondorcetDecomposition[str]) -> set[str]:
+def _component_items(decomposition: Decomposition[str]) -> set[str]:
     return {
         " ".join("".join(component.items) for component in cluster.components)
         for cluster in decomposition.clusters

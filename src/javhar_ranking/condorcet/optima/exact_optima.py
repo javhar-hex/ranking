@@ -8,27 +8,27 @@ from itertools import islice
 from javhar_util.dtypes.bitmask import BitMask
 from javhar_util.immutables import ZVec
 
-from javhar_ranking.condorcet.core.condorcet_matrix import CondorcetMatrix
-from javhar_ranking.condorcet.core.condorcet_rankings import CondorcetRankings
-from javhar_ranking.condorcet.core.condorcet_splits import CondorcetSplits
-from javhar_ranking.condorcet.optima.subset_penalties import CondorcetSubsetPenalties
+from javhar_ranking.condorcet.core.matrix import Matrix
+from javhar_ranking.condorcet.core.tied_rankings import TiedRankings
+from javhar_ranking.condorcet.core.tied_splits import TiedSplits
+from javhar_ranking.condorcet.optima.subset_penalties import SubsetPenalties
 
 
 @dc.dataclass(frozen=True, kw_only=True)
-class CondorcetExactOptima[Participant: Hashable]:
+class ExactOptima[Participant: Hashable]:
     r"""
     The exact optimal rankings and optimal splits of a Condorcet matrix, computed
     lazily by dynamic programming over subsets of the items (see
-    `CondorcetSubsetPenalties`). Time and memory are $O(n \cdot 2^n)$ for $n$ items.
+    `SubsetPenalties`). Time and memory are $O(n \cdot 2^n)$ for $n$ items.
     """
 
-    matrix: CondorcetMatrix[Participant]
+    matrix: Matrix[Participant]
 
     @cached_property
-    def penalties(self) -> CondorcetSubsetPenalties[Participant]:
-        return CondorcetSubsetPenalties[Participant](matrix=self.matrix)
+    def penalties(self) -> SubsetPenalties[Participant]:
+        return SubsetPenalties[Participant](matrix=self.matrix)
 
-    def rankings(self, max_num: int | None = None) -> CondorcetRankings[Participant]:
+    def rankings(self, max_num: int | None = None) -> TiedRankings[Participant]:
         """
         The rankings with the minimal penalty: all of them, or at most `max_num`. The
         result `is_truncated` if `max_num` cut off at least one more optimal ranking.
@@ -39,7 +39,7 @@ class CondorcetExactOptima[Participant: Hashable]:
         limit = None if max_num is None else max_num + 1
         orders = ZVec(islice(everything, limit))
         is_truncated = max_num is not None and len(orders) > max_num
-        return CondorcetRankings[Participant].of(
+        return TiedRankings[Participant].of(
             penalty=self.penalties.optimal_penalty,
             rankings=(
                 ZVec(self.matrix.items[i] for i in order) for order in orders[:max_num]
@@ -47,7 +47,7 @@ class CondorcetExactOptima[Participant: Hashable]:
             is_truncated=is_truncated,
         )
 
-    def splits(self, head_size: int) -> CondorcetSplits[Participant]:
+    def splits(self, head_size: int) -> TiedSplits[Participant]:
         """
         The splits into a head of `head_size` items and a tail of the rest, with the
         minimal penalty of ranking the head ahead of the tail.
@@ -58,7 +58,7 @@ class CondorcetExactOptima[Participant: Hashable]:
                 f"not {head_size}"
             )
         best = self.penalties.optimal_tails(self.matrix.num_items - head_size)
-        return CondorcetSplits[Participant].of_tails(
+        return TiedSplits[Participant].of_tails(
             penalty=best.penalty,
             tails=(ZVec(tail.select(self.matrix.items)) for tail in best.tails),
             items=self.matrix.items,
