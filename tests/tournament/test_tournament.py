@@ -39,7 +39,7 @@ def _abc() -> Tournament[str, Votes]:
     )
 
 
-def _five_sides() -> Tournament[str, Votes]:
+def _five_participants() -> Tournament[str, Votes]:
     paths = [["A", "B", "C", "D", "E"], ["B", "D", "A", "E", "C"]]
     return TournamentBuilder[str, Votes]().add_paths(paths).build()
 
@@ -65,8 +65,8 @@ def test_score_against_oneself_is_rejected() -> None:
         Tournament(scores=ZMap({"A": ZMap({"A": ZERO})}))
 
 
-def test_sides() -> None:
-    assert set(_abc().sides) == {"A", "B", "C"}
+def test_participants() -> None:
+    assert set(_abc().participants) == {"A", "B", "C"}
 
 
 def test_score_or_zero() -> None:
@@ -82,39 +82,42 @@ def test_duels() -> None:
 
 
 @pytest.mark.parametrize(
-    ("side", "expected"),
+    ("participant", "expected"),
     [("A", _matches(1, 0)), ("B", _matches(1, 1)), ("C", _matches(0, 1))],
 )
-def test_match_results(side: str, expected: DuelScore[Matches]) -> None:
-    assert _abc().match_results(side) == expected
+def test_match_results(participant: str, expected: DuelScore[Matches]) -> None:
+    assert _abc().match_results(participant) == expected
 
 
 @pytest.mark.parametrize(
-    ("side", "expected"), [("A", _votes(2, 1)), ("B", _votes(2, 2)), ("C", _votes(0, 1))]
+    ("participant", "expected"),
+    [("A", _votes(2, 1)), ("B", _votes(2, 2)), ("C", _votes(0, 1))],
 )
-def test_total_score(side: str, expected: DuelScore[Votes]) -> None:
-    assert _abc().total_score(side) == expected
+def test_total_score(participant: str, expected: DuelScore[Votes]) -> None:
+    assert _abc().total_score(participant) == expected
 
 
 def test_select() -> None:
-    _assert_restriction(_five_sides().select(["A", "B", "C"]), {"A", "B", "C"})
+    _assert_restriction(_five_participants().select(["A", "B", "C"]), {"A", "B", "C"})
 
 
 def test_drop() -> None:
-    _assert_restriction(_five_sides().drop({"A", "B"}), {"C", "D", "E"})
+    _assert_restriction(_five_participants().drop({"A", "B"}), {"C", "D", "E"})
 
 
-def _assert_restriction(restricted: Tournament[str, Votes], sides: set[str]) -> None:
-    full = _five_sides()
-    assert set(restricted.sides) == sides
-    for lhs in sides:
-        for rhs in sides - {lhs}:
+def _assert_restriction(
+    restricted: Tournament[str, Votes], participants: set[str]
+) -> None:
+    full = _five_participants()
+    assert set(restricted.participants) == participants
+    for lhs in participants:
+        for rhs in participants - {lhs}:
             assert restricted.score_or_zero(lhs, rhs) == full.score_or_zero(lhs, rhs)
 
 
 def test_builder_empty() -> None:
     tournament = TournamentBuilder[str, Votes]().build()
-    assert set(tournament.sides) == set()
+    assert set(tournament.participants) == set()
     assert set(tournament.duels()) == set()
 
 
@@ -139,7 +142,7 @@ def test_builder_add_paths() -> None:
     )
 
 
-def test_builder_path_with_repeated_side_fails_to_build() -> None:
+def test_builder_path_with_repeated_participant_fails_to_build() -> None:
     builder = TournamentBuilder[str, Votes]().add_path(["A", "B", "A"])
     with pytest.raises(ValueError):
         builder.build()
@@ -149,4 +152,4 @@ def test_built_tournament_is_unaffected_by_later_builder_calls() -> None:
     builder = TournamentBuilder[str, Votes]()
     tournament = builder.build()
     builder.add_win("A", "B")
-    assert set(tournament.sides) == set()
+    assert set(tournament.participants) == set()

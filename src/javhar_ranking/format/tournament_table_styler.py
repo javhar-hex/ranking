@@ -95,7 +95,7 @@ class TournamentTableStyler:
     def style[Participant: Hashable, ScoreUnit](
         self, table: TournamentTable[Participant, ScoreUnit]
     ) -> pstyle.Styler:
-        index = [str(side) for side in table.sides]
+        index = [str(participant) for participant in table.participants]
         content = pd.DataFrame(
             [self._content_row(row) for row in table.rows],
             index=index,
@@ -109,8 +109,8 @@ class TournamentTableStyler:
         styler = content.style.set_td_classes(classes)
         return styler.set_table_styles(self._table_styles)
 
-    def _columns(self, num_sides: int) -> list[str]:
-        columns = [str(col) for col in range(1, num_sides + 1)]
+    def _columns(self, num_participants: int) -> list[str]:
+        columns = [str(col) for col in range(1, num_participants + 1)]
         if self.show_match_results:
             columns += ["M", "MD"]
         if self.show_total_scores:
@@ -120,7 +120,7 @@ class TournamentTableStyler:
     def _content_row[Participant: Hashable, ScoreUnit](
         self, row: TournamentTableRow[Participant, ScoreUnit]
     ) -> list[str]:
-        diagonal = str(row.side)[: self.diagonal_text_length]
+        diagonal = str(row.participant)[: self.diagonal_text_length]
         entries = [diagonal if cell is None else str(cell.score) for cell in row.cells]
         if self.show_match_results:
             entries += [str(row.match_results), _difference(row.match_results)]

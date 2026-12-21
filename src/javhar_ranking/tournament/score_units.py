@@ -9,7 +9,7 @@ from typing import final
 @final
 class Votes:
     """
-    Pairwise preferences: one per ballot that ranks one side above the other.
+    Pairwise preferences: one per ballot that ranks one participant above the other.
     """
 
 

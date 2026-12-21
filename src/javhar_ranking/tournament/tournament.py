@@ -18,7 +18,7 @@ class Tournament[Participant: Hashable, ScoreUnit]:
     """
     An immutable matrix of `DuelScore`s, accessible as a two-level map `lhs` → `rhs` →
     `DuelScore`. Every score is stored twice, once from the point of view of each
-    side, and no side has a score against itself.
+    participant, and no participant has a score against itself.
 
     Not all `(lhs, rhs)` pairs are guaranteed to be in the `scores` map. Use the
     provided `score_or_zero()` method that returns a 0-0 score if the pair is not in the
@@ -33,7 +33,9 @@ class Tournament[Participant: Hashable, ScoreUnit]:
         for lhs, inner in self.scores.items():
             for rhs, score in inner.items():
                 if lhs == rhs:
-                    raise ValueError(f"A side cannot have a score against itself: {lhs}")
+                    raise ValueError(
+                        f"A participant cannot have a score against itself: {lhs}"
+                    )
                 mirror = self.scores.get(rhs)
                 if mirror is None or mirror.get(lhs) != score.swapped:
                     raise ValueError(
@@ -42,7 +44,7 @@ class Tournament[Participant: Hashable, ScoreUnit]:
                     )
 
     @property
-    def sides(self) -> ZSet[Participant]:
+    def participants(self) -> ZSet[Participant]:
         return ZSet(self.scores.keys())
 
     def score_or_zero(self, lhs: Participant, rhs: Participant) -> DuelScore[ScoreUnit]:
@@ -54,52 +56,62 @@ class Tournament[Participant: Hashable, ScoreUnit]:
     def duels(self) -> Iterator[Duel[Participant, ScoreUnit]]:
         """
         Iterator over all the head-to-head duels in this tournament. Each head-to-head
-        duel appears twice in this iteration: once from the perspective of each side.
+        duel appears twice in this iteration: once from the perspective of each
+        participant.
         """
         for lhs, inner in self.scores.items():
             for rhs, score in inner.items():
                 yield Duel(lhs=lhs, rhs=rhs, score=score)
 
-    def match_results(self, side: Participant) -> DuelScore[Matches]:
+    def match_results(self, participant: Participant) -> DuelScore[Matches]:
         """
-        Number of wins and losses for `side` in head-to-head matchups.
+        Number of wins and losses for `participant` in head-to-head matchups.
         """
         wins = losses = 0
-        for opponent in self.sides:
-            score = self.score_or_zero(side, opponent)
+        for opponent in self.participants:
+            score = self.score_or_zero(participant, opponent)
             if score.lhs > score.rhs:
                 wins += 1
             elif score.lhs < score.rhs:
                 losses += 1
         return DuelScore[Matches](lhs=wins, rhs=losses)
 
-    def total_score(self, side: Participant) -> DuelScore[ScoreUnit]:
+    def total_score(self, participant: Participant) -> DuelScore[ScoreUnit]:
         """
-        Aggregate score for `side` against all opponents.
+        Aggregate score for `participant` against all opponents.
         """
         score = DuelScore[ScoreUnit](lhs=0, rhs=0)
-        for opponent in self.sides:
-            score += self.score_or_zero(side, opponent)
+        for opponent in self.participants:
+            score += self.score_or_zero(participant, opponent)
         return score
 
-    def select(self, sides: Iterable[Participant]) -> Tournament[Participant, ScoreUnit]:
+    def select(
+        self, participants: Iterable[Participant]
+    ) -> Tournament[Participant, ScoreUnit]:
         """
-        Tournament restricted to just the `sides`, retaining the head-to-head scores.
+        Tournament restricted to just the `participants`, retaining the head-to-head
+        scores.
         """
-        return self._select(set(sides))
+        return self._select(set(participants))
 
-    def drop(self, sides: Iterable[Participant]) -> Tournament[Participant, ScoreUnit]:
+    def drop(
+        self, participants: Iterable[Participant]
+    ) -> Tournament[Participant, ScoreUnit]:
         """
-        Tournament with `sides` removed, retaining the head-to-head scores of the
-        remaining sides.
+        Tournament with `participants` removed, retaining the head-to-head scores of the
+        remaining participants.
         """
-        return self._select(set(self.sides) - set(sides))
+        return self._select(set(self.participants) - set(participants))
 
-    def _select(self, sides: set[Participant]) -> Tournament[Participant, ScoreUnit]:
+    def _select(
+        self, participants: set[Participant]
+    ) -> Tournament[Participant, ScoreUnit]:
         d = {
-            lhs: ZMap({rhs: score for rhs, score in inner.items() if rhs in sides})
+            lhs: ZMap(
+                {rhs: score for rhs, score in inner.items() if rhs in participants}
+            )
             for lhs, inner in self.scores.items()
-            if lhs in sides
+            if lhs in participants
         }
         return Tournament(scores=ZMap(d))
 
@@ -108,7 +120,7 @@ class TournamentBuilder[Participant: Hashable, ScoreUnit]:
     """
     Builder to construct a `Tournament` in a consistent and normalized state. The
     normalized state includes each head-to-head score twice: Once from the perspective
-    of each side.
+    of each participant.
     """
 
     def __init__(self) -> None:
@@ -116,9 +128,9 @@ class TournamentBuilder[Participant: Hashable, ScoreUnit]:
 
     def add_paths(self, paths: Iterable[Sequence[Participant]]) -> Self:
         """
-        Add a collection of paths. Each path encodes a full ranking of the sides in it.
-        For each ordered pair in the path, a single win is recorded for the left hand
-        side over the right hand side.
+        Add a collection of paths. Each path encodes a full ranking of the participants
+        in it. For each ordered pair in the path, a single win is recorded for the left
+        hand side over the right hand side.
         """
         for path in paths:
             self.add_path(path)

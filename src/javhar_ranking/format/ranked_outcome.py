@@ -7,9 +7,9 @@ from javhar_ranking.tournament.duel_score import DuelScore
 
 class RankedOutcome(Enum):
     """
-    The result of a duel, read against a ranking of the sides. A violating win or loss
-    is one that contradicts the ranking: a lower-ranked side beating a higher-ranked
-    one.
+    The result of a duel, read against a ranking of the participants. A violating win
+    or loss is one that contradicts the ranking: a lower-ranked participant beating a
+    higher-ranked one.
     """
 
     WIN = "win"
