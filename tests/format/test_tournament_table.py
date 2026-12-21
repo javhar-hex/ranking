@@ -6,7 +6,6 @@ from javhar_ranking.format.ranked_outcome import TIE, VIOLATING_LOSS, VIOLATING_
 from javhar_ranking.format.tournament_table import (
     TournamentTable,
     TournamentTableCell,
-    TournamentTableRow,
 )
 from javhar_ranking.tournament.duel_score import DuelScore
 from javhar_ranking.tournament.score_units import Matches, Votes
@@ -18,7 +17,7 @@ def _abc() -> Tournament[str, Votes]:
 
 
 def _table(order: list[str]) -> TournamentTable[str, Votes]:
-    return TournamentTable.of(_abc(), Ranking[str].of(order))
+    return TournamentTable(tournament=_abc(), order=Ranking[str].of(order))
 
 
 def _cell(lhs: int, rhs: int) -> DuelScore[Votes]:
@@ -29,15 +28,20 @@ def test_rows_follow_the_order() -> None:
     assert _table(["B", "A", "C"]).sides == ZVec(["B", "A", "C"])
 
 
-def test_cells_carry_score_and_outcome() -> None:
-    row = _table(["B", "A", "C"]).rows[0]
+def test_cells_carry_score_and_ranked_above() -> None:
+    row = _table(["A", "B", "C"]).rows[1]
     assert row.cells == ZVec(
         [
+            TournamentTableCell(score=_cell(0, 1), ranked_above=False),
             None,
-            TournamentTableCell(score=_cell(0, 1), outcome=VIOLATING_LOSS),
-            TournamentTableCell(score=_cell(0, 1), outcome=VIOLATING_LOSS),
+            TournamentTableCell(score=_cell(0, 1), ranked_above=True),
         ]
     )
+
+
+def test_higher_side_losing_to_lower_is_a_violating_loss() -> None:
+    cell = _table(["B", "A", "C"]).rows[0].cells[1]
+    assert cell is not None and cell.outcome == VIOLATING_LOSS
 
 
 def test_win_and_tie_outcomes() -> None:
@@ -61,19 +65,8 @@ def test_unknown_side_is_rejected() -> None:
         _table(["A", "B", "Z"])
 
 
-def test_row_with_wrong_number_of_cells_is_rejected() -> None:
-    row = _table(["A", "B"]).rows[0]
-    with pytest.raises(ValueError):
-        TournamentTable(rows=ZVec([row]))
-
-
-def test_cell_on_the_diagonal_is_rejected() -> None:
-    row = _table(["A", "B"]).rows[0]
-    bad = TournamentTableRow(
-        side=row.side,
-        cells=ZVec([row.cells[1], row.cells[1]]),
-        match_results=row.match_results,
-        total_score=row.total_score,
-    )
-    with pytest.raises(ValueError):
-        TournamentTable(rows=ZVec([bad, _table(["A", "B"]).rows[1]]))
+def test_side_left_out_of_the_order_still_counts_in_the_totals() -> None:
+    table = _table(["B", "A"])
+    assert len(table.rows) == 2
+    assert table.rows[0].match_results == DuelScore[Matches](lhs=0, rhs=2)
+    assert table.rows[0].total_score == _cell(0, 2)
