@@ -11,14 +11,10 @@ from javhar_ranking.dtypes.ranking import Ranking
 
 @dc.dataclass(frozen=True, kw_only=True)
 class TiedRankings[Participant: Hashable]:
-    r"""
+    """
     A non-empty set of rankings of the same items, all having the same Condorcet penalty.
 
-    For a given Condorcet matrix $M$, the penalty of a pair $(i, j)$ of the items is
-    $\max(0, -M_{ij}) = \max(0, M_{ji})$. It is the Condorcet penalty of ranking $i$
-    ahead of $j$.
-
-    The penalty of a ranking is the sum of the penalties over all ordered pairs in the
+    The penalty of a ranking is the sum of `Matrix.penalty` over all ordered pairs in the
     ranking.
 
     If `is_truncated` is True, then there exist more rankings with the same penalty; if

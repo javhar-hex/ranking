@@ -5,10 +5,9 @@ import dataclasses as dc
 
 @dc.dataclass(frozen=True, order=True)
 class Penalty:
-    r"""
-    The penalty of arranging items against the preferences of a Condorcet matrix $M$:
-    a sum of pair penalties, where ranking $i$ ahead of $j$ costs $\max(0, -M_{ij})$.
-    Matrix entries are integers, so penalties are non-negative integers.
+    """
+    The cost of arranging items against pairwise preferences: a non-negative integer,
+    where lower is better. The penalties of separate pairs add up.
     """
 
     value: int
