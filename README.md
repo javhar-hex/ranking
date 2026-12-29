@@ -4,6 +4,9 @@ Condorcet rankings of tournaments. Feed in pairwise results (votes, ballots or m
 wins), and get back the rankings that disagree with the fewest pairwise majorities,
 grouped into clusters where the majorities leave the order open.
 
+[Try the Condorcet ranking app](https://tools.javhar.net/condorcet/) to paste ballots,
+inspect head-to-head scores and compare optimal rankings in your browser.
+
 ## Example
 
 ```python
