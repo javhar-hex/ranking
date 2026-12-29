@@ -3,10 +3,6 @@ from __future__ import annotations
 import dataclasses as dc
 from collections.abc import Hashable
 
-import pandas as pd
-import pandas.io.formats.style as pstyle
-from pandas.io.formats.style_render import CSSDict, CSSStyles
-
 from javhar_ranking.format.ranked_outcome import (
     LOSS,
     TIE,
@@ -17,6 +13,15 @@ from javhar_ranking.format.ranked_outcome import (
 )
 from javhar_ranking.format.tournament_table import TournamentTable, TournamentTableRow
 from javhar_ranking.tournament.duel_score import DuelScore
+
+try:
+    import pandas as pd
+    import pandas.io.formats.style as pstyle
+    from pandas.io.formats.style_render import CSSDict, CSSStyles
+except ModuleNotFoundError as exc:
+    if exc.name not in ("pandas", "jinja2"):
+        raise
+    raise ImportError("Install javhar-ranking[styling] to use this module.") from exc
 
 
 @dc.dataclass(frozen=True, kw_only=True)

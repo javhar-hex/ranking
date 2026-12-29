@@ -15,7 +15,17 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]"
+      - name: Check minimal installation
+        run: |
+          python -m venv "$RUNNER_TEMP/minimal"
+          "$RUNNER_TEMP/minimal/bin/pip" install .
+          "$RUNNER_TEMP/minimal/bin/python" -I - <<'PY'
+          from importlib.util import find_spec
+          assert all(find_spec(name) is None for name in ('pandas', 'jinja2'))
+          from javhar_ranking.tournament_ranking import tournament_ranking
+          from javhar_ranking.format.tournament_table import TournamentTable
+          PY
+      - run: pip install -e ".[styling,dev]"
       - run: ruff check
       - run: ruff format --check
       - run: mypy src tests

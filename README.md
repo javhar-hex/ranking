@@ -38,12 +38,18 @@ pip install "javhar-ranking @ git+https://github.com/javhar-hex/ranking"
 ```
 
 Requires Python 3.12 or later. Depends on
-[javhar-util](https://github.com/javhar-hex/util), numpy and pandas.
+[javhar-util](https://github.com/javhar-hex/util) with its `graphs` extra,
+NumPy and SciPy. Ranking and `TournamentTable` work with the base install.
+For `TournamentTableStyler`, include pandas and Jinja2 with the `styling` extra.
+
+```
+pip install "javhar-ranking[styling] @ git+https://github.com/javhar-hex/ranking"
+```
 
 ## Development
 
 ```
-pip install -e ".[dev]"
+pip install -e ".[styling,dev]"
 pytest
 mypy src tests
 ruff check && ruff format --check
